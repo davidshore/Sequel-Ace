@@ -424,6 +424,10 @@ static void *kHidePasswordImageKey = &kHidePasswordImageKey;
     // including AWS-directory authorization). On failure the controller
     // still owns the alert + per-failure side effects (clearing the
     // matching enabled toggles / paths) so the user can correct the input.
+    if ([self type] == SPSSHTunnelConnection && sshKeyLocationEnabled &&
+        [[self sshHost] length] && ([[self host] length] || [[self sshRemoteSocketPath] length]) &&
+        ![SecureBookmarkManager.sharedInstance authorizeSSHKeyAtPath:sshKeyLocation]) return;
+
     SAConnectionValidationFailure *failure = [SAConnectionDetailsValidator
         validateWithType:(SAConnectionType)[self type]
                     host:[self host] ?: @""

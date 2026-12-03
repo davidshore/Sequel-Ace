@@ -4490,3 +4490,18 @@
 
 /* Include the entered password when saving a PostgreSQL connection. */
 "Save password in Keychain" = "Save password in Keychain";
+
+/* SSH private key access when connecting to a saved host. */
+"Allow Access" = "Allow Access";
+
+/* SSH private key access when connecting to a saved host. */
+"Select “%@” to use this SSH key for your connection. Your choice will be remembered on this Mac." = "Select “%@” to use this SSH key for your connection. Your choice will be remembered on this Mac.";
+
+/* SSH private key access when connecting to a saved host. */
+"SSH key unavailable" = "SSH key unavailable";
+
+/* SSH private key access when connecting to a saved host. */
+"Select the saved key at %@, or choose another key in the connection form." = "Select the saved key at %@, or choose another key in the connection form.";
+
+/* SSH private key access when connecting to a saved host. */
+"The app could not save access to this key. Please select it again." = "The app could not save access to this key. Please select it again.";

@@ -399,7 +399,7 @@ struct SAConnectionFormView: View {
 
 
     private func submit() {
-        if let failure = model.validate() {
+        if let failure = model.validate(), failure.kind != .sshKeyFileMissing {
             validationFailure = failure
             isPresentingValidationFailure = true
             return

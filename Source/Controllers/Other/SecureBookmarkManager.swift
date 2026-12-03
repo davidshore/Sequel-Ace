@@ -6,7 +6,7 @@
 //  Copyright © 2020-2022 Sequel-Ace. All rights reserved.
 //
 
-import Foundation
+import AppKit
 import OSLog
 
 /*
@@ -106,6 +106,14 @@ import OSLog
         for bookmarkDict in bookmarks {
             for (key, urlData) in bookmarkDict {
                 Log.info("Bookmark URL = \(key)")
+
+                // A fresh install could save a current-format bookmark before
+                // the legacy migration flag was ever set. Preserve those entries.
+                if urlData.starts(with: "bplist00".utf8),
+                   !SecureBookmark.getDecodedData(encodedData: urlData).bookmarkData.isEmpty {
+                    migratedBookmarks.append([key: urlData])
+                    continue
+                }
 
                 var bookmarkDataIsStale = false
 
@@ -441,6 +449,9 @@ import OSLog
             }
 
             Log.debug("SUCCESS: Adding \(url.absoluteString) to bookmarks")
+            if bookmarks.isEmpty {
+                prefs.set(true, forKey: SPSecureBookmarksHaveBeenMigrated)
+            }
             bookmarks.append([url.absoluteString: spData])
             resolvedBookmarks.appendIfNotContains(url)
 
@@ -472,6 +483,49 @@ import OSLog
             Log.error("Error creating secure Bookmark For: key = \(url.absoluteString). Error: \(error.localizedDescription)")
             return false
         }
+    }
+
+    /// Imported favorites carry a path, but macOS grants file access per app.
+    /// Test an actual read-only open: a sandboxed app can stat a key it cannot open.
+    @objc(authorizeSSHKeyAtPath:)
+    func authorizeSSHKey(atPath path: String?) -> Bool {
+        guard let path, !path.isEmpty else { return true }
+        let key = URL(fileURLWithPath: (path as NSString).expandingTildeInPath).standardizedFileURL
+        if let handle = try? FileHandle(forReadingFrom: key) {
+            try? handle.close()
+            return true
+        }
+
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowsMultipleSelection = false
+        panel.showsHiddenFiles = true
+        panel.directoryURL = key.deletingLastPathComponent()
+        panel.nameFieldStringValue = key.lastPathComponent
+        panel.prompt = NSLocalizedString("Allow Access", comment: "Grant read access to the selected SSH key")
+        panel.message = String(format: NSLocalizedString("Select “%@” to use this SSH key for your connection. Your choice will be remembered on this Mac.", comment: "SSH key permission prompt"), key.lastPathComponent)
+        guard panel.runModal() == .OK, let url = panel.url else { return false }
+
+        guard url.standardizedFileURL == key,
+              let handle = try? FileHandle(forReadingFrom: url),
+              (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else {
+            let alert = NSAlert()
+            alert.messageText = NSLocalizedString("SSH key unavailable", comment: "SSH key permission failure")
+            alert.informativeText = String(format: NSLocalizedString("Select the saved key at %@, or choose another key in the connection form.", comment: "SSH key selection mismatch"), key.path)
+            alert.runModal()
+            return false
+        }
+        try? handle.close()
+        let options: URL.BookmarkCreationOptions = [.withSecurityScope, .securityScopeAllowOnlyReadAccess]
+        guard addBookmarkFor(url: url, options: options.rawValue, isForStaleBookmark: false, isForKnownHostsFile: false) else {
+            let alert = NSAlert()
+            alert.messageText = NSLocalizedString("SSH key unavailable", comment: "SSH key permission failure")
+            alert.informativeText = NSLocalizedString("The app could not save access to this key. Please select it again.", comment: "SSH key bookmark failure")
+            alert.runModal()
+            return false
+        }
+        return true
     }
 
     /// bookmarkFor a file

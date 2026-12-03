@@ -210,6 +210,11 @@ import SwiftUI
     /// so those have to be resolved here — the same work `-_resolvedMySQLPassword`
     /// and the Vault block in `-initiateConnection:` do for the embedded form.
     private func connectUsingForm() {
+        let info = formModel.info
+        if info.type == .sshTunnel, info.sshKeyLocationEnabled != 0, !info.sshHost.isEmpty,
+           !info.host.isEmpty || !info.sshRemoteSocketPath.isEmpty,
+           !SecureBookmarkManager.sharedInstance.authorizeSSHKey(atPath: info.sshKeyLocation) { return }
+
         if let failure = formModel.validate() {
             showConnectionError(title: failure.alertTitle, detail: failure.alertMessage)
             return
