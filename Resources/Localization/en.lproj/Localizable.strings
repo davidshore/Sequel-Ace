@@ -4487,3 +4487,6 @@
 
 /* PostgreSQL connection window */
 "COPY streaming requires psql. Reconnect to continue." = "COPY streaming requires psql. Reconnect to continue.";
+
+/* Include the entered password when saving a PostgreSQL connection. */
+"Save password in Keychain" = "Save password in Keychain";

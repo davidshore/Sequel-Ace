@@ -1,6 +1,18 @@
 import XCTest
 
 final class SAPostgresSessionTests: XCTestCase {
+    func testLegacyFavoriteAndKeychainScope() throws {
+        var local = try JSONDecoder().decode(SAPostgresProfile.self, from: Data(
+            #"{"host":"localhost","port":"5432","user":"dbuser","database":"main","verifyTLS":false}"#.utf8))
+        XCTAssertEqual(local.label, "dbuser@localhost:5432/main")
+        let initialAccount = local.keychainAccount
+        local.name = "Development"
+        XCTAssertEqual(local.label, "Development")
+        XCTAssertEqual(local.keychainAccount, initialAccount)
+        local.host = "/private/production-tunnel"
+        XCTAssertNotEqual(local.keychainAccount, initialAccount)
+    }
+
     func testQuotedIdentifier() {
         XCTAssertEqual(SAPostgresSession.identifier("A\"B"), "\"A\"\"B\"")
     }

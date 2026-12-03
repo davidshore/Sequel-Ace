@@ -8,7 +8,18 @@ struct SAPostgresProfile: Codable, Hashable {
     var database = ""
     var verifyTLS = true
 
-    var label: String { "\(user)@\(host):\(port)/\(database)" }
+    var name: String?
+
+    var label: String {
+        if let name, !name.isEmpty { return name }
+        return "\(user)@\(host):\(port)/\(database)"
+    }
+
+    var keychainAccount: String {
+        // Scoping by the full endpoint keeps a favorite edit from forwarding the old password.
+        [user, host, port, database, verifyTLS ? "verify-full" : "disable"]
+            .map { Data($0.utf8).base64EncodedString() }.joined(separator: ":")
+    }
 }
 
 struct SAPostgresResult {

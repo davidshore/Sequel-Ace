@@ -32,6 +32,8 @@ private struct SACatalog {
 private final class SAPostgresModel: ObservableObject {
     @Published var profile = SAPostgresProfile()
     @Published var password = ""
+    @Published var rememberPassword = false
+    private static let keychainService = "Sequel Ace Dual PostgreSQL"
     @Published var caFile: URL?
     @Published var sql = "SELECT current_database(), current_user;"
     @Published var connected = false
@@ -50,21 +52,35 @@ private final class SAPostgresModel: ObservableObject {
     }
 
     func saveProfile() {
-        guard !profiles.contains(profile) else { return }
-        profiles.append(profile)
-        UserDefaults.standard.set(try? JSONEncoder().encode(profiles), forKey: Self.profileKey)
+        if !profiles.contains(profile) {
+            profiles.append(profile)
+            UserDefaults.standard.set(try? JSONEncoder().encode(profiles), forKey: Self.profileKey)
+        }
+        guard rememberPassword, !password.isEmpty else { return }
+        let store = SAKeychainAccess.make()
+        let service = Self.keychainService, account = profile.keychainAccount
+        if store.passwordExists(name: service, account: account) {
+            store.updateItem(name: service, account: account, toName: service, newAccount: account, password: password)
+        } else {
+            store.add(password: password, name: service, account: account, label: profile.label)
+        }
     }
 
     func connect(database: String? = nil) {
         var next = profile
         if let database { next.database = database }
         let settings = next, secret = password, ca = caFile
+        let lookup = secret.isEmpty && profiles.contains(profile)
+        let account = profile.keychainAccount
         perform {
+            let saved = lookup ? SAKeychainAccess.make().password(name: Self.keychainService, account: account) : nil
             // Validate the replacement and its catalog before releasing the active database.
             let newSession = SAPostgresSession()
-            try newSession.connect(settings, password: secret, rootCA: ca)
-            return try (newSession, SACatalog(newSession))
-        } then: { newSession, catalog in
+            let sessionPassword = saved ?? secret
+            try newSession.connect(settings, password: sessionPassword, rootCA: ca)
+            return try (newSession, SACatalog(newSession), sessionPassword)
+        } then: { newSession, catalog, sessionPassword in
+            self.password = sessionPassword
             self.session = newSession
             self.catalog = catalog
             self.profile = settings
@@ -128,7 +144,7 @@ struct SAPostgresWorkspace: View {
         VStack(alignment: .leading, spacing: 10) {
             if model.connected {
                 HStack {
-                    Text(verbatim: "\(model.profile.user)@\(model.profile.host):\(model.profile.port)")
+                    Text(verbatim: model.profile.label)
                     Menu(model.profile.database) {
                         ForEach(model.catalog?.databases ?? [], id: \.self) { db in
                             Button(db) { model.connect(database: db) }
@@ -165,15 +181,17 @@ struct SAPostgresWorkspace: View {
                 if !model.profiles.isEmpty {
                     Menu("Saved connections") {
                         ForEach(model.profiles, id: \.self) { profile in
-                            Button(profile.label) { model.profile = profile; model.password = ""; model.caFile = nil }
+                            Button(profile.label) { model.profile = profile; model.password = ""; model.rememberPassword = false; model.caFile = nil }
                         }
                     }.fixedSize().disabled(model.busy)
                 }
                 Form {
+                    if let name = model.profile.name { Text(verbatim: name).font(.headline) }
                     TextField("Host", text: $model.profile.host)
                     TextField("Port", text: $model.profile.port)
                     TextField("User", text: $model.profile.user)
                     SecureField("Password", text: $model.password)
+                    Toggle("Save password in Keychain", isOn: $model.rememberPassword)
                     TextField("Database", text: $model.profile.database, prompt: Text(verbatim: "postgres"))
                     Toggle("Verify server with TLS", isOn: $model.profile.verifyTLS)
                     if model.profile.verifyTLS {
