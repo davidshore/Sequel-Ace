@@ -95,7 +95,7 @@ enum SASSHTunnelAskpass {
             // -[NSString integerValue] semantics: anything non-numeric is 0.
             let method = PasswordMethod(rawValue: Int(methodValue) ?? 0)
             if method == .usesKeychain || method == .asksUI {
-                guard let connectionName, let verificationHash else {
+                guard let verificationHash, connectionName != nil || environment[SASSHTunnelSocketIO.EnvironmentKey.socketPath] != nil else {
                     log("SSH Tunnel: internal authentication specified but insufficient details supplied")
                     return Outcome(output: nil, exitCode: 1)
                 }
@@ -125,10 +125,10 @@ enum SASSHTunnelAskpass {
                 // method and fall back to the GUI prompt.
                 if method == .usesKeychain {
                     log("SSH Tunnel: specified keychain password not found")
-                    argument = String(format: NSLocalizedString("The SSH password could not be loaded from the keychain; please enter the SSH password for %@:", comment: "Prompt for SSH password when keychain fetch failed"), connectionName)
+                    argument = String(format: NSLocalizedString("The SSH password could not be loaded from the keychain; please enter the SSH password for %@:", comment: "Prompt for SSH password when keychain fetch failed"), connectionName ?? "SSH")
                 } else {
                     log("SSH Tunnel: unable to successfully request password from Sequel Ace for internal authentication")
-                    argument = String(format: NSLocalizedString("The SSH password could not be loaded; please enter the SSH password for %@:", comment: "Prompt for SSH password when direct fetch failed"), connectionName)
+                    argument = String(format: NSLocalizedString("The SSH password could not be loaded; please enter the SSH password for %@:", comment: "Prompt for SSH password when direct fetch failed"), connectionName ?? "SSH")
                 }
             }
         }

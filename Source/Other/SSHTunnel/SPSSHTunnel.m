@@ -124,7 +124,7 @@ static unsigned short getRandomPort(void);
 
 		// Set up a connection for use by the tunnel process
 		tunnelConnectionName = [[NSString alloc] initWithFormat:@"NKQ4HJ66PX.sequel-ace.SequelAce-%lu", (unsigned long)[[NSString stringWithFormat:@"%f", [[NSDate date] timeIntervalSince1970]] hash]];
-		tunnelConnectionVerifyHash = [[NSString alloc] initWithFormat:@"%lu", (unsigned long)[[NSString stringWithFormat:@"%f-seeded", [[NSDate date] timeIntervalSince1970]] hash]];
+		tunnelConnectionVerifyHash = [[NSUUID UUID] UUIDString];
 		tunnelConnection = [NSConnection new];
 		
 		[tunnelConnection runInNewThread];
@@ -133,15 +133,11 @@ static unsigned short getRandomPort(void);
 		[tunnelConnection setRootObject:authService];
 		
 		
-		if (![tunnelConnection registerName:tunnelConnectionName]) {
-			NSLog(@"Could not start ssh connection. %@", tunnelConnectionName);
-			return nil;
-		}
-
-		// The socket transport, when selected, serves the same authService; a
-		// tunnel whose socket cannot be created falls back to DO for its
-		// lifetime rather than failing.
-		transport = [SASSHTunnelTransportSelection selectedTransport];
+		// Sandboxed forks may lack the upstream Mach service entitlement.
+		// The askpass assistant can also use its container-local Unix socket.
+		BOOL registered = [tunnelConnection registerName:tunnelConnectionName];
+		if (!registered) tunnelConnectionName = nil;
+		transport = registered ? [SASSHTunnelTransportSelection selectedTransport] : SASSHTunnelTransportSocket;
 		if (transport == SASSHTunnelTransportSocket) {
 			NSError *socketError = nil;
 			// Socket refusals are reported by the app, not by ssh, so they
@@ -156,6 +152,10 @@ static unsigned short getRandomPort(void);
 			}
 			                                                          error:&socketError];
 			if (!socketServer) {
+				if (!registered) {
+					NSLog(@"Could not initialize either SSH helper transport: %@", socketError);
+					return nil;
+				}
 				NSLog(@"SSH tunnel: socket transport unavailable (%@); using Distributed Objects for this tunnel", socketError);
 				transport = SASSHTunnelTransportDistributedObjects;
 			}
@@ -634,7 +634,8 @@ static unsigned short getRandomPort(void);
 
 		[taskEnvironment safeSetObject:authenticationAppPath forKey:@"SSH_ASKPASS"];
 		[taskEnvironment safeSetObject:@":0" forKey:@"DISPLAY"];
-		[taskEnvironment safeSetObject:tunnelConnectionName forKey:@"SP_CONNECTION_NAME"];
+		if (tunnelConnectionName) taskEnvironment[@"SP_CONNECTION_NAME"] = tunnelConnectionName;
+		else [taskEnvironment removeObjectForKey:@"SP_CONNECTION_NAME"];
 		[taskEnvironment safeSetObject:tunnelConnectionVerifyHash forKey:@"SP_CONNECTION_VERIFY_HASH"];
 		[taskEnvironment safeSetObject:[SASSHTunnelTransportSelection environmentValueForTransport:transport] forKey:SASSHTunnelTransportSelection.transportEnvironmentKey];
 		if (socketServer) {
@@ -653,7 +654,7 @@ static unsigned short getRandomPort(void);
 		}
 		[task setEnvironment:taskEnvironment];
 
-        SPLog(@"taskEnvironment: %@",taskEnvironment);
+        SPLog(@"SSH helper transport: %@", [SASSHTunnelTransportSelection environmentValueForTransport:transport]);
 
 		// Add the connection details to the debug messages
 		[debugMessagesLock lock];

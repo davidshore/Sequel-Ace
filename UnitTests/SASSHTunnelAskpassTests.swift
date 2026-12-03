@@ -116,6 +116,15 @@ final class SASSHTunnelAskpassTests: XCTestCase {
         XCTAssertEqual(channel.logs.last, "SSH Tunnel: internal authentication specified but insufficient details supplied")
     }
 
+    func testSocketOnlyTunnelCanRequestPasswordWithoutAMachServiceName() {
+        var environment = baseEnvironment
+        environment.removeValue(forKey: "SP_CONNECTION_NAME")
+        environment[SASSHTunnelSocketIO.EnvironmentKey.socketPath] = "/tmp/test-askpass.sock"
+        channel.respond = { _ in .secret("fixture") }
+        XCTAssertEqual(run("password:", environment: environment), Outcome(output: "fixture", exitCode: 0))
+        XCTAssertEqual(channel.requests, [.password(verificationHash: "hash-1")])
+    }
+
     func testPasswordFailsClosedWhenTheAppIsUnreachable() {
         channel.connectFails = true
         XCTAssertEqual(run("password:"), Outcome(output: nil, exitCode: 1))

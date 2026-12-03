@@ -48,10 +48,10 @@ import Foundation
     /// Returns false when the run can safely be repeated over Distributed
     /// Objects — no socket path in the environment, or it failed without any
     /// prompt having been put in front of the user. The caller then runs the
-    /// DO path, which the app always vends alongside the socket:
+    /// DO path when the app could register it alongside the socket:
     /// `SPSSHTunnel` registers its `NSConnection` and exports
     /// `SP_CONNECTION_NAME` / `SP_CONNECTION_VERIFY_HASH` whichever transport
-    /// it selected. Before this, an unusable socket failed the tunnel
+    /// it selected when registration succeeds. Before this, an unusable socket failed the tunnel
     /// outright — issue #2689.
     ///
     /// Returns true when the run succeeded, or when repeating it might ask
@@ -60,12 +60,13 @@ import Foundation
     @objc(runReturningExitCode:)
     public static func run(returningExitCode exitCode: UnsafeMutablePointer<Int32>) -> Bool {
         let environment = ProcessInfo.processInfo.environment
+        let canUseDistributedObjects = environment[SASSHTunnelAskpass.EnvironmentKey.connectionName] != nil
         let argument = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : nil
 
         guard let path = environment[SASSHTunnelSocketIO.EnvironmentKey.socketPath] else {
-            NSLog("%@", "SSH tunnel: the socket transport was selected but no socket path was passed; using Distributed Objects")
+            NSLog("%@", "SSH tunnel: the socket transport was selected but no socket path was passed")
             exitCode.pointee = 1
-            return false
+            return !canUseDistributedObjects
         }
 
         let attempts = Attempts()
@@ -91,7 +92,7 @@ import Foundation
         }
         exitCode.pointee = outcome.exitCode
 
-        if outcome.exitCode != 0, attempts.isSafeToRepeatOnAnotherTransport {
+        if canUseDistributedObjects, outcome.exitCode != 0, attempts.isSafeToRepeatOnAnotherTransport {
             NSLog("%@", "SSH tunnel: the socket transport failed without prompting (\(attempts.summary)); using Distributed Objects")
             return false
         }
