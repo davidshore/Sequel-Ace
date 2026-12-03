@@ -629,7 +629,7 @@ final class SASQLDatabaseContextIntegrationTests: XCTestCase {
         assertQuerySucceeded(connection)
 
         _ = connection.queryString(
-            "SELECT SQL_CALC_FOUND_ROWS value FROM diagnostics UNION ALL SELECT 2 UNION ALL SELECT 3 LIMIT 1",
+            "SELECT SQL_CALC_FOUND_ROWS value FROM (SELECT value FROM diagnostics UNION ALL SELECT 2 UNION ALL SELECT 3) AS rows_to_count LIMIT 1",
             assertingDatabase: database
         )
         assertQuerySucceeded(connection)
