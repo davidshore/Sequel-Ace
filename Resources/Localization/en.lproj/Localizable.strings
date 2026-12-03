@@ -4442,3 +4442,48 @@
 
 /* connection view : ssl : key file picker : wrong format error title */
 "“%@” is not a valid private key file." = "“%@” is not a valid private key file.";
+
+/* PostgreSQL connection window */
+"New PostgreSQL Connection…" = "New PostgreSQL Connection…";
+
+/* PostgreSQL connection window */
+"Disconnect" = "Disconnect";
+
+/* PostgreSQL connection window */
+"Run Statement" = "Run Statement";
+
+/* PostgreSQL connection window */
+"Saved connections" = "Saved connections";
+
+/* PostgreSQL connection window */
+"Port" = "Port";
+
+/* PostgreSQL connection window */
+"User" = "User";
+
+/* PostgreSQL connection window */
+"Password" = "Password";
+
+/* PostgreSQL connection window */
+"Verify server with TLS" = "Verify server with TLS";
+
+/* PostgreSQL connection window */
+"Choose CA certificate…" = "Choose CA certificate…";
+
+/* PostgreSQL connection window */
+"Reset" = "Reset";
+
+/* PostgreSQL connection window */
+"Save connection" = "Save connection";
+
+/* PostgreSQL connection window */
+"%@ · Showing %ld of %ld rows" = "%@ · Showing %ld of %ld rows";
+
+/* PostgreSQL connection window */
+"Could not allocate a PostgreSQL connection." = "Could not allocate a PostgreSQL connection.";
+
+/* PostgreSQL connection window */
+"PostgreSQL connection is closed." = "PostgreSQL connection is closed.";
+
+/* PostgreSQL connection window */
+"COPY streaming requires psql. Reconnect to continue." = "COPY streaming requires psql. Reconnect to continue.";

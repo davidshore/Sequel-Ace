@@ -774,6 +774,15 @@
 		FDCF55E52788278500D30655 /* TableSortHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AEACD304316A0931DF8ED26 /* TableSortHelper.swift */; };
 		FE96153A16ECBA48C12BCA09 /* SAFieldEditorCommitPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCCC96AB0752412886E41B0 /* SAFieldEditorCommitPolicy.swift */; };
 		FEA466FB9F9F757D557F334B /* SATypeAheadSelectionLoadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0002BD43DA307433795D7EBA /* SATypeAheadSelectionLoadTests.swift */; };
+		062302148AE1DF8146643715 /* SAPostgresSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A28773DC65BA7F1415887A6 /* SAPostgresSessionTests.swift */; };
+		0A6A4A80C81C33A332CDD2AB /* libpq.dylib in Copy Frameworks */ = {isa = PBXBuildFile; fileRef = 2B5CD85876CFBC844EEEACF6 /* libpq.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		2824B095D1CF2E389D219419 /* libpq.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2B5CD85876CFBC844EEEACF6 /* libpq.dylib */; };
+		47779C365514CA988CC520C9 /* PostgreSQL-LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 4053504DB22EA539BB66E97B /* PostgreSQL-LICENSE */; };
+		53E26839F666CDB78E6C46A6 /* SAPostgresSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 497A1F8F1CAA98E08530402B /* SAPostgresSession.swift */; };
+		9715837823E263EEEAA7A73C /* SAPostgresWorkspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A9CE14F30DB3C3DE1AE8F1 /* SAPostgresWorkspace.swift */; };
+		972E8F0E78A3F6E39F4494A7 /* libpq.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2B5CD85876CFBC844EEEACF6 /* libpq.dylib */; };
+		A4637EA0F9AA35645D0D9968 /* SAPostgresSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 497A1F8F1CAA98E08530402B /* SAPostgresSession.swift */; };
+		A6E3851DFFC87C6709C0DCB1 /* libpq.dylib in Copy Frameworks */ = {isa = PBXBuildFile; fileRef = 2B5CD85876CFBC844EEEACF6 /* libpq.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -843,6 +852,7 @@
 			dstSubfolderSpec = 10;
 			files = (
 				50EA92661AB23ED3008D3C4F /* SPMySQL.framework in Copy Frameworks */,
+				A6E3851DFFC87C6709C0DCB1 /* libpq.dylib in Copy Frameworks */,
 			);
 			name = "Copy Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -856,6 +866,7 @@
 				9651262324926F1200E65B53 /* QueryKit.framework in Copy Frameworks */,
 				96B0A1522493DF3E007BB270 /* ShortcutRecorder.framework in Copy Frameworks */,
 				9651262524926F1600E65B53 /* SPMySQL.framework in Copy Frameworks */,
+				0A6A4A80C81C33A332CDD2AB /* libpq.dylib in Copy Frameworks */,
 			);
 			name = "Copy Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1706,6 +1717,11 @@
 		FD2056042C3A7E90008DD271 /* SABaseFormatter.swift */ = {isa = PBXFileReference; indentWidth = 4; lastKnownFileType = sourcecode.swift; path = SABaseFormatter.swift; sourceTree = "<group>"; };
 		FD6DFF862ADB40630057B713 /* SPTableHistoryManager.swift */ = {isa = PBXFileReference; indentWidth = 4; lastKnownFileType = sourcecode.swift; path = SPTableHistoryManager.swift; sourceTree = "<group>"; tabWidth = 4; usesTabs = 1; };
 		FD8099A62C59DCFA0084646F /* SAUuidFormatterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SAUuidFormatterTests.swift; sourceTree = "<group>"; };
+		2B5CD85876CFBC844EEEACF6 /* libpq.dylib */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = "compiled.mach-o.dylib"; name = libpq.dylib; path = Frameworks/PostgreSQL/build/libpq.dylib; sourceTree = "<group>"; };
+		4053504DB22EA539BB66E97B /* PostgreSQL-LICENSE */ = {isa = PBXFileReference; includeInIndex = 1; name = "PostgreSQL-LICENSE"; path = "Frameworks/PostgreSQL/build/PostgreSQL-LICENSE"; sourceTree = "<group>"; };
+		497A1F8F1CAA98E08530402B /* SAPostgresSession.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SAPostgresSession.swift; sourceTree = "<group>"; };
+		5A28773DC65BA7F1415887A6 /* SAPostgresSessionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SAPostgresSessionTests.swift; sourceTree = "<group>"; };
+		F0A9CE14F30DB3C3DE1AE8F1 /* SAPostgresWorkspace.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SAPostgresWorkspace.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1719,6 +1735,7 @@
 				502D22151BA62FA5000D4CE7 /* Security.framework in Frameworks */,
 				1717FA43155831600065C036 /* libicucore.dylib in Frameworks */,
 				50EA92671AB23EE1008D3C4F /* SPMySQL.framework in Frameworks */,
+				2824B095D1CF2E389D219419 /* libpq.dylib in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1753,6 +1770,7 @@
 				51B09FD32F7677EB003BAFFF /* FirebaseCrashlytics in Frameworks */,
 				9651262424926F1600E65B53 /* SPMySQL.framework in Frameworks */,
 				51D9527625AE2B5300574BEB /* FMDB in Frameworks */,
+				972E8F0E78A3F6E39F4494A7 /* libpq.dylib in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2422,6 +2440,7 @@
 				CB4D0AEC506704E1B3B2A8C7 /* MCP */,
 				173E70D2107FF687008733C9 /* Subview Controllers */,
 				17D3583C1533766800A654D7 /* Window */,
+				B7CAA542515E482687C30A98 /* PostgreSQL */,
 			);
 			path = Controllers;
 			sourceTree = "<group>";
@@ -2813,6 +2832,8 @@
 				17E641430EF01E90001BC333 /* Resources */,
 				17E641420EF01E8A001BC333 /* Source */,
 				380F4EF20FC0B67A00B0BFD7 /* Unit Tests */,
+				2B5CD85876CFBC844EEEACF6 /* libpq.dylib */,
+				4053504DB22EA539BB66E97B /* PostgreSQL-LICENSE */,
 			);
 			name = "sequel-pro";
 			sourceTree = "<group>";
@@ -2979,6 +3000,7 @@
 				7430E44A2179FB112E3CEB83 /* SACodePointLengthAndMySQLDateTests.swift */,
 				619373C347EA990F09910DB0 /* SASessionTimeZoneReconnectTests.swift */,
 				4EE829C7C9508068FC885123 /* SADatabasePickerModelTests.swift */,
+				5A28773DC65BA7F1415887A6 /* SAPostgresSessionTests.swift */,
 			);
 			name = Other;
 			sourceTree = "<group>";
@@ -3162,6 +3184,16 @@
 			);
 			name = "Category Additions";
 			path = CategoryAdditions;
+			sourceTree = "<group>";
+		};
+		B7CAA542515E482687C30A98 /* PostgreSQL */ = {
+			isa = PBXGroup;
+			children = (
+				497A1F8F1CAA98E08530402B /* SAPostgresSession.swift */,
+				F0A9CE14F30DB3C3DE1AE8F1 /* SAPostgresWorkspace.swift */,
+			);
+			name = PostgreSQL;
+			path = PostgreSQL;
 			sourceTree = "<group>";
 		};
 		CB4D0AEC506704E1B3B2A8C7 /* MCP */ = {
@@ -3563,6 +3595,7 @@
 				582E94C716839D83003459FD /* toolbar-preferences-tables.png in Resources */,
 				582E94F816839E83003459FD /* toolbar-preferences-network.png in Resources */,
 				517E4512257A954000ED333B /* ContentFilters.plist in Resources */,
+				47779C365514CA988CC520C9 /* PostgreSQL-LICENSE in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3839,6 +3872,8 @@
 				60366FD008586E2EC4AC275A /* SASessionTimeZoneReconnectTests.swift in Sources */,
 				7E6031025486C1BA2E936DD4 /* SADatabasePicker.swift in Sources */,
 				55C6E0792F15065C4B409CD3 /* SADatabasePickerModelTests.swift in Sources */,
+				53E26839F666CDB78E6C46A6 /* SAPostgresSession.swift in Sources */,
+				062302148AE1DF8146643715 /* SAPostgresSessionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -4202,6 +4237,8 @@
 				D12A7F167B8194DCA3DCAA27 /* SATableReloadRetryPolicy.swift in Sources */,
 				EE58AACB71223A32C9A4BFA6 /* SADatabasePicker.swift in Sources */,
 				5451D541EF96D987B5E3AAE6 /* SADatabasePopUpButton.swift in Sources */,
+				A4637EA0F9AA35645D0D9968 /* SAPostgresSession.swift in Sources */,
+				9715837823E263EEEAA7A73C /* SAPostgresWorkspace.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -4284,7 +4321,7 @@
 				);
 				INFOPLIST_FILE = "Resources/Plists/Unit Tests-Info.plist";
 				INSTALL_PATH = "$(USER_LIBRARY_DIR)/Bundles";
-				LD_RUNPATH_SEARCH_PATHS = "$(SRCROOT)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = "$(SRCROOT)/Frameworks @loader_path/../Frameworks";
 				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
 				OTHER_LDFLAGS = (
@@ -4294,6 +4331,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sequel-ace.sequel-ace.tests";
 				PRODUCT_NAME = "Unit Tests";
 				SKIP_INSTALL = YES;
+				LIBRARY_SEARCH_PATHS = "$(inherited) $(SRCROOT)/Frameworks/PostgreSQL/build";
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(SRCROOT)/Frameworks/PostgreSQL";
 				SWIFT_OBJC_INTERFACE_HEADER_NAME = "$(PROJECT_NAME)-Swift.h";
 				SWIFT_VERSION = 5.0;
 			};
@@ -4323,7 +4362,7 @@
 				);
 				INFOPLIST_FILE = "Resources/Plists/Unit Tests-Info.plist";
 				INSTALL_PATH = "$(USER_LIBRARY_DIR)/Bundles";
-				LD_RUNPATH_SEARCH_PATHS = "$(SRCROOT)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = "$(SRCROOT)/Frameworks @loader_path/../Frameworks";
 				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
 				OTHER_LDFLAGS = (
@@ -4333,6 +4372,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sequel-ace.sequel-ace.tests";
 				PRODUCT_NAME = "Unit Tests";
 				SKIP_INSTALL = YES;
+				LIBRARY_SEARCH_PATHS = "$(inherited) $(SRCROOT)/Frameworks/PostgreSQL/build";
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(SRCROOT)/Frameworks/PostgreSQL";
 				SWIFT_OBJC_INTERFACE_HEADER_NAME = "$(PROJECT_NAME)-Swift.h";
 				SWIFT_VERSION = 5.0;
 			};
@@ -4362,7 +4403,7 @@
 				);
 				INFOPLIST_FILE = "Resources/Plists/Unit Tests-Info.plist";
 				INSTALL_PATH = "$(USER_LIBRARY_DIR)/Bundles";
-				LD_RUNPATH_SEARCH_PATHS = "$(SRCROOT)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = "$(SRCROOT)/Frameworks @loader_path/../Frameworks";
 				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
 				OTHER_LDFLAGS = (
@@ -4372,6 +4413,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sequel-ace.sequel-ace.tests";
 				PRODUCT_NAME = "Unit Tests";
 				SKIP_INSTALL = YES;
+				LIBRARY_SEARCH_PATHS = "$(inherited) $(SRCROOT)/Frameworks/PostgreSQL/build";
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(SRCROOT)/Frameworks/PostgreSQL";
 				SWIFT_OBJC_INTERFACE_HEADER_NAME = "$(PROJECT_NAME)-Swift.h";
 				SWIFT_VERSION = 5.0;
 			};
@@ -4458,7 +4501,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOL_FRAMEWORKS = "UIKit AppKit";
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = "Entitlements/Sequel Ace.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "Entitlements/Sequel Ace Dual.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMPRESS_PNG_FILES = YES;
@@ -4485,18 +4528,20 @@
 					"@executable_path/../Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = (
+					"$(SRCROOT)/Frameworks/PostgreSQL/build",
 					"$(PROJECT_DIR)/Frameworks/SPMySQLFramework/MySQL\\ Client\\ Libraries/lib",
 					"$(inherited)",
 				);
 				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
 				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.sequel-ace.sequel-ace";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.davidshore.sequel-ace-dual";
 				PRODUCT_MODULE_NAME = Sequel_Ace;
 				PRODUCT_NAME = "Sequel Ace";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SEPARATE_STRIP = NO;
 				STRIP_PNG_TEXT = YES;
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(SRCROOT)/Frameworks/PostgreSQL";
 				SWIFT_OBJC_BRIDGING_HEADER = "Source/Sequel-Ace-Bridging-Header.h";
 				SWIFT_OBJC_INTERFACE_HEADER_NAME = "$(PROJECT_NAME)-Swift.h";
 				SWIFT_VERSION = 5.0;
@@ -4781,7 +4826,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOL_FRAMEWORKS = "UIKit AppKit";
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = "Entitlements/Sequel Ace.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "Entitlements/Sequel Ace Dual.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMPRESS_PNG_FILES = YES;
@@ -4808,18 +4853,20 @@
 					"@executable_path/../Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = (
+					"$(SRCROOT)/Frameworks/PostgreSQL/build",
 					"$(PROJECT_DIR)/Frameworks/SPMySQLFramework/MySQL\\ Client\\ Libraries/lib",
 					"$(inherited)",
 				);
 				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
 				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.sequel-ace.sequel-ace-beta";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.davidshore.sequel-ace-dual";
 				PRODUCT_MODULE_NAME = Sequel_Ace;
 				PRODUCT_NAME = "Sequel Ace Beta";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SEPARATE_STRIP = NO;
 				STRIP_PNG_TEXT = YES;
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(SRCROOT)/Frameworks/PostgreSQL";
 				SWIFT_OBJC_BRIDGING_HEADER = "Source/Sequel-Ace-Bridging-Header.h";
 				SWIFT_OBJC_INTERFACE_HEADER_NAME = "$(PROJECT_NAME)-Swift.h";
 				SWIFT_VERSION = 5.0;
@@ -4851,7 +4898,7 @@
 				);
 				INFOPLIST_FILE = "Resources/Plists/Unit Tests-Info.plist";
 				INSTALL_PATH = "$(USER_LIBRARY_DIR)/Bundles";
-				LD_RUNPATH_SEARCH_PATHS = "$(SRCROOT)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = "$(SRCROOT)/Frameworks @loader_path/../Frameworks";
 				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
 				OTHER_LDFLAGS = (
@@ -4861,6 +4908,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sequel-ace.sequel-ace.tests";
 				PRODUCT_NAME = "Unit Tests";
 				SKIP_INSTALL = YES;
+				LIBRARY_SEARCH_PATHS = "$(inherited) $(SRCROOT)/Frameworks/PostgreSQL/build";
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(SRCROOT)/Frameworks/PostgreSQL";
 				SWIFT_OBJC_INTERFACE_HEADER_NAME = "$(PROJECT_NAME)-Swift.h";
 				SWIFT_VERSION = 5.0;
 			};
@@ -4935,7 +4984,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOL_FRAMEWORKS = "UIKit AppKit";
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = "Entitlements/Sequel Ace.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "Entitlements/Sequel Ace Dual.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMPRESS_PNG_FILES = YES;
@@ -4963,18 +5012,20 @@
 					"@executable_path/../Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = (
+					"$(SRCROOT)/Frameworks/PostgreSQL/build",
 					"$(PROJECT_DIR)/Frameworks/SPMySQLFramework/MySQL\\ Client\\ Libraries/lib",
 					"$(inherited)",
 				);
 				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
 				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.sequel-ace.sequel-ace";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.davidshore.sequel-ace-dual";
 				PRODUCT_MODULE_NAME = Sequel_Ace;
 				PRODUCT_NAME = "Sequel Ace";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SEPARATE_STRIP = NO;
 				STRIP_PNG_TEXT = YES;
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(SRCROOT)/Frameworks/PostgreSQL";
 				SWIFT_OBJC_BRIDGING_HEADER = "Source/Sequel-Ace-Bridging-Header.h";
 				SWIFT_OBJC_INTERFACE_HEADER_NAME = "$(PROJECT_NAME)-Swift.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -4990,7 +5041,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOL_FRAMEWORKS = "UIKit AppKit";
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = "Entitlements/Sequel Ace.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "Entitlements/Sequel Ace Dual.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMPRESS_PNG_FILES = YES;
@@ -5017,18 +5068,20 @@
 					"@executable_path/../Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = (
+					"$(SRCROOT)/Frameworks/PostgreSQL/build",
 					"$(PROJECT_DIR)/Frameworks/SPMySQLFramework/MySQL\\ Client\\ Libraries/lib",
 					"$(inherited)",
 				);
 				LOCALIZED_STRING_SWIFTUI_SUPPORT = NO;
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
 				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.sequel-ace.sequel-ace";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.davidshore.sequel-ace-dual";
 				PRODUCT_MODULE_NAME = Sequel_Ace;
 				PRODUCT_NAME = "Sequel Ace";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SEPARATE_STRIP = NO;
 				STRIP_PNG_TEXT = YES;
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(SRCROOT)/Frameworks/PostgreSQL";
 				SWIFT_OBJC_BRIDGING_HEADER = "Source/Sequel-Ace-Bridging-Header.h";
 				SWIFT_OBJC_INTERFACE_HEADER_NAME = "$(PROJECT_NAME)-Swift.h";
 				SWIFT_VERSION = 5.0;

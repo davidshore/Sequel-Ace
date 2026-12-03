@@ -7,6 +7,7 @@
 //
 
 import AppKit
+import SwiftUI
 
 // MARK: - Menu actions
 
@@ -25,7 +26,7 @@ extension SPAppController {
     /// An open standalone connection window, kept alive until it closes.
     private struct StandaloneConnectionWindow {
         /// Keep the controller around so the window isn't deallocated.
-        let controller: SAConnectionWindowController
+        let controller: NSWindowController
 
         /// React to window closing, auto-unsubscribing on dealloc.
         let closingSubscription: NotificationToken
@@ -38,7 +39,19 @@ extension SPAppController {
     /// This is the modernized connection flow — the connection screen exists
     /// independently, and only creates a document tab on successful connect.
     @IBAction func openStandaloneConnectionWindow(_ sender: Any) {
-        let controller = SAConnectionWindowController()
+        showConnectionWindow(SAConnectionWindowController(), sender: sender)
+    }
+
+    @IBAction func openPostgresWindow(_ sender: Any) {
+        let window = NSWindow(contentViewController: NSHostingController(rootView: SAPostgresWorkspace()))
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.title = "PostgreSQL"
+        window.setContentSize(NSSize(width: 940, height: 640))
+        window.center()
+        showConnectionWindow(NSWindowController(window: window), sender: sender)
+    }
+
+    private func showConnectionWindow(_ controller: NSWindowController, sender: Any) {
         controller.showWindow(sender)
 
         // Retain the controller until its window closes. Dropping the entry also
