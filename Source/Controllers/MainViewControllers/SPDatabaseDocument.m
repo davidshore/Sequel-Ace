@@ -3649,14 +3649,15 @@ static _Atomic int SPDatabaseDocumentInstanceCounter = 0;
         if([[self database] length])                                            [connection setObject:[self database] forKey:@"database"];
 
         if (includePasswords && [connectionController type] != SPVaultConnection) {
+            NSString *placeholder = SAConnectionInfoObjC.keychainPasswordPlaceholder;
             NSString *pw = [connectionController keychainPassword];
-            if (!pw) pw = [connectionController password];
+            if (!pw && ![[connectionController password] isEqualToString:placeholder]) pw = [connectionController password];
             if (pw) [connection setObject:pw forKey:@"password"];
 
             if ([connectionController type] == SPSSHTunnelConnection) {
                 NSString *sshpw = [self keychainPasswordForSSHConnection:nil];
-                if(![sshpw length]) sshpw = [connectionController sshPassword];
-                [connection setObject:(sshpw ? sshpw : @"") forKey:@"ssh_password"];
+                if (![sshpw length] && ![[connectionController sshPassword] isEqualToString:placeholder]) sshpw = [connectionController sshPassword];
+                [connection setObject:(sshpw ?: @"") forKey:@"ssh_password"];
             }
         }
 

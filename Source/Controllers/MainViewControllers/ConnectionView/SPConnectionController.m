@@ -371,7 +371,7 @@ static void *kHidePasswordImageKey = &kHidePasswordImageKey;
 
 - (NSString *)keychainPasswordForSSH
 {
-    if (![self connectionKeychainItemName]) return nil;
+    if (!connectionSSHKeychainItemName) return nil;
 
     // Otherwise, pull the password from the keychain using the details from this connection
     NSString *kcSSHPassword = [keychain getPasswordForName:connectionSSHKeychainItemName account:connectionSSHKeychainItemAccount];
@@ -528,7 +528,8 @@ sslCACertFileLocationEnabled:(sslCACertFileLocationEnabled != NSControlStateValu
     // If the password(s) are marked as having been originally sourced from a keychain, check whether they
     // have been changed or not; if not, leave the mark in place and remove the password from the field
     // for increased security.
-    if (connectionKeychainItemName && !isTestingConnection) {
+    if (connectionKeychainItemName && !isTestingConnection && [[self password] length] &&
+        ![[self password] isEqualToString:[SAConnectionInfoObjC keychainPasswordPlaceholder]]) {
         if ([[keychain getPasswordForName:connectionKeychainItemName account:connectionKeychainItemAccount] isEqualToString:[self password]]) {
             [self setPassword:[SAConnectionInfoObjC keychainPasswordPlaceholder]];
 
@@ -538,7 +539,8 @@ sslCACertFileLocationEnabled:(sslCACertFileLocationEnabled != NSControlStateValu
         }
     }
 
-    if (connectionSSHKeychainItemName && !isTestingConnection) {
+    if (connectionSSHKeychainItemName && !isTestingConnection && [[self sshPassword] length] &&
+        ![[self sshPassword] isEqualToString:[SAConnectionInfoObjC keychainPasswordPlaceholder]]) {
         if ([[keychain getPasswordForName:connectionSSHKeychainItemName account:connectionSSHKeychainItemAccount] isEqualToString:[self sshPassword]]) {
             [self setSshPassword:[SAConnectionInfoObjC keychainPasswordPlaceholder]];
             [[sshSSHPasswordField undoManager] removeAllActionsWithTarget:sshSSHPasswordField];
@@ -1656,6 +1658,17 @@ sslCACertFileLocationEnabled:(sslCACertFileLocationEnabled != NSControlStateValu
 - (void)updateFavoriteSelection:(id)sender
 {
 
+    NSSecureTextField *fields[] = {standardPasswordField, socketPasswordField, sshPasswordField, sshSSHPasswordField};
+    for (NSUInteger i = 0; i < sizeof(fields) / sizeof(fields[0]); i++) {
+        NSSecureTextField *field = fields[i];
+        for (NSView *view in field.superview.subviews) {
+            if (objc_getAssociatedObject(view, kPasswordFieldKey) == field && [(NSButton *)view state] == NSControlStateValueOn) {
+                [(NSButton *)view setState:NSControlStateValueOff];
+                [self toggleConnectionPasswordVisibility:(NSButton *)view];
+            }
+        }
+    }
+
     // Clear the keychain referral items as appropriate
     [self setConnectionKeychainID:nil];
 
@@ -1764,8 +1777,7 @@ sslCACertFileLocationEnabled:(sslCACertFileLocationEnabled != NSControlStateValu
     [self setSshPort:[details sshPort]];
     [self setSshRemoteSocketPath:[details sshRemoteSocketPath]];
 
-    // Check whether the password exists in the keychain, and if so add it; also record the
-    // keychain details so we can pass around only those details if the password doesn't change
+    // Display saved credentials without reading their protected values while browsing.
     if ([self type] == SPVaultConnection) {
         connectionKeychainItemName = nil;
         connectionKeychainItemAccount = nil;
@@ -1774,13 +1786,8 @@ sslCACertFileLocationEnabled:(sslCACertFileLocationEnabled != NSControlStateValu
         connectionKeychainItemName = !fav ? nil : [keychain nameForFavoriteName:[fav objectForKey:SPFavoriteNameKey] id:[fav objectForKey:SPFavoriteIDKey]];
         connectionKeychainItemAccount = !fav ? nil : [keychain accountForUser:[fav objectForKey:SPFavoriteUserKey] host:(([self type] == SPSocketConnection) ? @"localhost" : [fav objectForKey:SPFavoriteHostKey]) database:[fav objectForKey:SPFavoriteDatabaseKey]];
 
-        if(fav) {
-            [self setPassword:[keychain getPasswordForName:connectionKeychainItemName account:connectionKeychainItemAccount]];
-        }
-
-        if (!fav || ![[self password] length]) {
-            [self setPassword:nil];
-        }
+        [self setPassword:[keychain passwordExistsForName:connectionKeychainItemName account:connectionKeychainItemAccount]
+            ? [SAConnectionInfoObjC keychainPasswordPlaceholder] : nil];
     }
 
     [self _syncAWSIAMAndSSLInterfaceState];
@@ -1806,13 +1813,8 @@ sslCACertFileLocationEnabled:(sslCACertFileLocationEnabled != NSControlStateValu
         connectionSSHKeychainItemName = !fav ? nil : [keychain nameForSSHForFavoriteName:[fav objectForKey:SPFavoriteNameKey] id:[fav objectForKey:SPFavoriteIDKey]];
         connectionSSHKeychainItemAccount = !fav ? nil : [keychain accountForSSHUser:[fav objectForKey:SPFavoriteSSHUserKey] sshHost:[fav objectForKey:SPFavoriteSSHHostKey]];
 
-        if(fav) {
-            [self setSshPassword:[keychain getPasswordForName:connectionSSHKeychainItemName account:connectionSSHKeychainItemAccount]];
-        }
-
-        if (!fav || ![[self sshPassword] length]) {
-            [self setSshPassword:nil];
-        }
+        [self setSshPassword:[keychain passwordExistsForName:connectionSSHKeychainItemName account:connectionSSHKeychainItemAccount]
+            ? [SAConnectionInfoObjC keychainPasswordPlaceholder] : nil];
     }
 
     [prefs setInteger:[[fav objectForKey:SPFavoriteIDKey] integerValue] forKey:SPLastFavoriteID];
@@ -2855,6 +2857,21 @@ sslCACertFileLocationEnabled:(sslCACertFileLocationEnabled != NSControlStateValu
         return;
     }
 
+    // Resolve saved values before mutating the favorite. A cancelled Keychain
+    // request must never replace a saved password with the display placeholder.
+    NSString *sqlPassword = self.password;
+    NSString *theSSHPassword = self.sshPassword;
+    if ([self type] != SPVaultConnection) {
+        if (connectionKeychainItemName && [sqlPassword isEqualToString:SAConnectionInfoObjC.keychainPasswordPlaceholder]) {
+            sqlPassword = [self keychainPassword];
+            if (!sqlPassword) return;
+        }
+        if (connectionSSHKeychainItemName && [theSSHPassword isEqualToString:SAConnectionInfoObjC.keychainPasswordPlaceholder]) {
+            theSSHPassword = [self keychainPasswordForSSH];
+            if (!theSSHPassword) return;
+        }
+    }
+
     // Set up the favourite, or get the mutable dictionary for the current favourite.
     NSMutableDictionary *theFavorite;
     if (createNewFavorite) {
@@ -2956,7 +2973,6 @@ sslCACertFileLocationEnabled:(sslCACertFileLocationEnabled != NSControlStateValu
     } else {
         // Grab the password for this connection
         // Add the password to keychain as appropriate
-        NSString *sqlPassword = [self password];
         if (![sqlPassword length] && mySQLConnection && connectionKeychainItemName) {
             sqlPassword = [keychain getPasswordForName:connectionKeychainItemName account:connectionKeychainItemAccount];
         }
@@ -3004,8 +3020,7 @@ sslCACertFileLocationEnabled:(sslCACertFileLocationEnabled != NSControlStateValu
             [keychain deletePasswordForName:oldKeychainName account:oldKeychainAccount];
         }
     } else {
-        NSString *theSSHPassword = [self sshPassword];
-        if (mySQLConnection && connectionSSHKeychainItemName) {
+        if (![theSSHPassword length] && mySQLConnection && connectionSSHKeychainItemName) {
             theSSHPassword = [keychain getPasswordForName:connectionSSHKeychainItemName account:connectionSSHKeychainItemAccount];
         }
 
@@ -3310,17 +3325,6 @@ static NSComparisonResult _compareFavoritesUsingKey(id favorite1, id favorite2, 
     [progressIndicator display];
     [progressIndicatorText setHidden:YES];
     [progressIndicatorText display];
-
-    // If not testing a connection, Update the password fields, restoring passwords that may have
-    // been bulleted out during connection
-    if (!isTestingConnection) {
-        if (connectionKeychainItemName) {
-            [self setPassword:[keychain getPasswordForName:connectionKeychainItemName account:connectionKeychainItemAccount]];
-        }
-        if (connectionSSHKeychainItemName) {
-            [self setSshPassword:[keychain getPasswordForName:connectionSSHKeychainItemName account:connectionSSHKeychainItemAccount]];
-        }
-    }
 
     // Re-enable favorites table view
     [favoritesOutlineView setEnabled:YES];
@@ -4954,6 +4958,16 @@ static NSComparisonResult _compareFavoritesUsingKey(id favorite1, id favorite2, 
     }
 
     BOOL shouldReveal = (sender.state == NSControlStateValueOn);
+    if (shouldReveal && [secureField.stringValue isEqualToString:SAConnectionInfoObjC.keychainPasswordPlaceholder]) {
+        BOOL isSSH = secureField == sshSSHPasswordField;
+        NSString *secret = isSSH ? [self keychainPasswordForSSH] : [self keychainPassword];
+        if (!secret) {
+            sender.state = NSControlStateValueOff;
+            return;
+        }
+        if (isSSH) self.sshPassword = secret;
+        else self.password = secret;
+    }
     plainField.stringValue = secureField.stringValue ?: @"";
     secureField.hidden = shouldReveal;
     plainField.hidden = !shouldReveal;
